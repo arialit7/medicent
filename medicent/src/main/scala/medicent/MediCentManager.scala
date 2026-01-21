@@ -27,6 +27,13 @@ class MediCentManager[T <: HealthItem] extends Serializable:
   def remainingBudget(month: YearMonth): Double =
     budgetForMonth(month) - totalForMonth(month)
 
+  def monthlyHistory: Map[YearMonth, Double] =
+    items
+      .groupBy(_.month)
+      .view
+      .mapValues(_.map(_.cost).sum)
+      .toMap
+
   def save(path: String): Unit =
     val oos = ObjectOutputStream(FileOutputStream(path))
     try oos.writeObject(this) finally oos.close()
